@@ -1,0 +1,2 @@
+# Pendiente: verificar las dependencias importadas por la implementación antes de fijar paquetes y versiones.
+# No instalar dependencias a partir de esta lista hasta completarla.
