@@ -131,5 +131,8 @@ if st.checkbox("Iniciar detección en tiempo real"):
         key="fatiga_stream",
         video_transformer_factory=FatigaDetector,
         media_stream_constraints={"video": True, "audio": False},
-        rtc_configuration=rtc_configuration,
+        # Streamlit Cloud and the browser are separate WebRTC peers. Both ends
+        # need the TURN relay configuration to connect through cloud firewalls.
+        server_rtc_configuration=rtc_configuration,
+        frontend_rtc_configuration=rtc_configuration,
     )
