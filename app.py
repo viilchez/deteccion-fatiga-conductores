@@ -1,5 +1,6 @@
 import streamlit as st
 from streamlit_webrtc import webrtc_streamer, VideoTransformerBase
+import requests
 import cv2
 import numpy as np
 import time
@@ -78,10 +79,38 @@ class FatigaDetector(VideoTransformerBase):
         cv2.putText(img, f"Estado: {self.estado_fatiga}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 0), 2)
         return img
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def cargar_servidores_ice(turn_key_id, turn_api_token):
+    """Obtiene credenciales TURN temporales para conexiones WebRTC remotas."""
+    respuesta = requests.post(
+        f"https://rtc.live.cloudflare.com/v1/turn/keys/{turn_key_id}/credentials/generate-ice-servers",
+        headers={"Authorization": f"Bearer {turn_api_token}"},
+        json={"ttl": 86400},
+        timeout=10,
+    )
+    respuesta.raise_for_status()
+    return respuesta.json()["iceServers"]
+
+
 if st.checkbox("Iniciar detección en tiempo real"):
+    rtc_configuration = {
+        "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
+    }
+    try:
+        turn_key_id = st.secrets["CLOUDFLARE_TURN_KEY_ID"]
+        turn_api_token = st.secrets["CLOUDFLARE_TURN_KEY_API_TOKEN"]
+        rtc_configuration["iceServers"] = cargar_servidores_ice(turn_key_id, turn_api_token)
+    except KeyError:
+        st.warning(
+            "La cámara puede no conectar desde internet sin TURN. "
+            "Configura las credenciales TURN en los Secrets de Streamlit Cloud."
+        )
+    except requests.RequestException:
+        st.error("No se pudieron obtener los servidores TURN. Revisa los Secrets de la app.")
+
     webrtc_streamer(
         key="fatiga_stream",
         video_transformer_factory=FatigaDetector,
         media_stream_constraints={"video": True, "audio": False},
-        rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]}
+        rtc_configuration=rtc_configuration,
     )
