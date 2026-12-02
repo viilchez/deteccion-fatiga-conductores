@@ -1,26 +1,47 @@
-# Detección de fatiga en conductores
+# Detector de fatiga en conductores
 
-Proyecto académico orientado a la detección de fatiga en conductores mediante redes neuronales y procesamiento de imágenes.
+Aplicación académica para detectar señales de fatiga mediante procesamiento de video y redes neuronales. La interfaz está construida con Streamlit y recibe video desde la cámara del navegador mediante `streamlit-webrtc`.
 
-## Alcance conocido
+## Funcionamiento implementado
 
-Los materiales previos del proyecto describen una CNN para clasificar estados de los ojos y una interfaz web con Streamlit para visualizar la detección. Este repositorio se encuentra en su configuración inicial: el código, el conjunto de datos, los pesos del modelo y las métricas todavía deben incorporarse y verificarse aquí antes de considerarlos parte de esta versión.
+1. La aplicación localiza rostros con el clasificador Haar de OpenCV.
+2. Recorta regiones aproximadas de los ojos y las prepara en escala de grises.
+3. `modelo_ojos.keras` clasifica cada región como abierta o cerrada.
+4. Si ambos ojos se clasifican como cerrados durante al menos cinco segundos, la interfaz muestra una alerta de fatiga.
+
+`modelo_rostro.keras` se carga al iniciar la aplicación, aunque su predicción está desactivada en el código actual. La detección activa utiliza el modelo de ojos.
+
+## Requisitos
+
+- Python 3.10.12, indicado en `runtime.txt`.
+- Paquetes de Python de `requirements.txt`.
+- En Linux, paquetes del sistema enumerados en `packages.txt`.
+- Cámara y permiso del navegador para acceder a ella.
+
+## Instalación y ejecución
+
+```bash
+python -m venv .venv
+```
+
+Activa el entorno virtual y luego instala las dependencias:
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Abre la dirección local que muestre Streamlit, permite el acceso a la cámara y selecciona **Iniciar detección en tiempo real**.
 
 ## Estructura
 
-- `src/`: código de la aplicación y componentes del sistema.
-- `tests/`: pruebas del proyecto.
-- `docs/documentacion.md`: guía de documentación técnica y de uso.
-- `docs/metodologia.md`: metodología y procedimiento experimental.
-- `docs/resultados.md`: registro de resultados y métricas verificables.
-- `requirements.txt`: dependencias, por completar tras revisar el código real.
+- `app.py`: interfaz Streamlit y procesamiento de video.
+- `modelo_ojos.keras`, `modelo_rostro.keras`: archivos de modelo incluidos en el repositorio.
+- `requirements.txt`: dependencias Python.
+- `packages.txt`, `runtime.txt`: configuración del entorno de despliegue.
+- `.devcontainer/`: configuración de Codespaces/Dev Container.
+- `docs/`: documentación, metodología y registro de resultados.
 
-## Estado y uso
+## Estado de la evaluación
 
-La estructura inicial está preparada, pero aún no hay una implementación ejecutable en este repositorio. Las instrucciones de instalación y ejecución se añadirán cuando el código y sus dependencias estén confirmados.
-
-No se incluyen datos personales, imágenes de conductores, conjuntos de datos ni archivos de modelos en este repositorio por ahora. Antes de incorporarlos, se debe verificar su procedencia, licencia y autorización de uso.
-
-## Documentación
-
-Consulta los archivos de `docs/` para registrar la implementación, metodología y resultados a medida que se confirmen.
+Este repositorio no contiene un conjunto de prueba ni métricas de evaluación reproducibles. La alerta es una señal de apoyo y no sustituye la evaluación del conductor ni debe presentarse como una medición clínica o una validación de seguridad vial.
