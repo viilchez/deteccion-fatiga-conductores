@@ -84,12 +84,31 @@ def cargar_servidores_ice(turn_key_id, turn_api_token):
     """Obtiene credenciales TURN temporales para conexiones WebRTC remotas."""
     respuesta = requests.post(
         f"https://rtc.live.cloudflare.com/v1/turn/keys/{turn_key_id}/credentials/generate-ice-servers",
-        headers={"Authorization": f"Bearer {turn_api_token}"},
+        headers={
+            "Authorization": f"Bearer {turn_api_token}",
+            "User-Agent": "streamlit-webrtc",
+        },
         json={"ttl": 86400},
         timeout=10,
     )
     respuesta.raise_for_status()
-    return respuesta.json()["iceServers"]
+    servidores = respuesta.json()["iceServers"]
+
+    # aiortc (el extremo que corre en Streamlit Cloud) usa un solo URL TURN:
+    # Cloudflare devuelve primero UDP/3478, que algunos entornos cloud bloquean.
+    # Priorizar TURN sobre TLS/TCP 443, que suele atravesar esos firewalls.
+    for servidor in servidores:
+        urls = servidor.get("urls", [])
+        if isinstance(urls, str):
+            urls = [urls]
+
+        preferidas = [
+            url for url in urls
+            if url.startswith("turns:") and ":443?transport=tcp" in url
+        ]
+        servidor["urls"] = preferidas + [url for url in urls if url not in preferidas]
+
+    return servidores
 
 
 if st.checkbox("Iniciar detección en tiempo real"):
