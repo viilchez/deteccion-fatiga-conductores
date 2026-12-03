@@ -12,11 +12,10 @@ st.title("🧠 Detector de Fatiga en Conductores")
 @st.cache_resource
 def cargar_modelos():
     modelo_ojos = load_model("modelo_ojos.keras")
-    modelo_rostro = load_model("modelo_rostro.keras")
     detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    return modelo_ojos, modelo_rostro, detector
+    return modelo_ojos, detector
 
-modelo_ojos, modelo_rostro, detector = cargar_modelos()
+modelo_ojos, detector = cargar_modelos()
 
 class FatigaDetector(VideoTransformerBase):
     def __init__(self):
@@ -36,11 +35,6 @@ class FatigaDetector(VideoTransformerBase):
             rostro = img[y:y+h, x:x+w]
             if rostro.shape[0] < 128 or rostro.shape[1] < 128:
                 continue
-
-            # opcional: evaluar el rostro completo, no necesario para los ojos
-            #rostro_redim = cv2.resize(rostro, (128, 128)) / 255.0
-            #rostro_redim = rostro_redim.reshape(1, 128, 128, 3)
-            #pred_rostro = modelo_rostro.predict(rostro_redim, verbose=0)
 
             ojos_cerrados = 0
 
