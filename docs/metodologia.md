@@ -1,24 +1,25 @@
-# Metodología
+# Metodología de inferencia implementada
 
-Completar este documento con el procedimiento efectivamente realizado. No registrar como ejecutados procedimientos que aún estén planificados.
+Este documento describe el procesamiento que ejecuta `app.py`. No describe el entrenamiento del modelo.
 
-## Diseño del estudio
+## Entrada
 
-- Tipo y alcance:
-- Unidad de análisis:
-- Variables o clases:
+La cámara del navegador envía video sin audio mediante WebRTC. Cada fotograma se redimensiona a 640 × 480 píxeles y se convierte a escala de grises para localizar el rostro.
 
-## Datos
+## Detección y preparación de los ojos
 
-- Fuente y autorización:
-- Criterios de inclusión y exclusión:
-- Separación entre entrenamiento, validación y prueba:
-- Medidas para evitar filtraciones entre particiones:
+1. OpenCV aplica el clasificador Haar frontal con `scaleFactor=1.3` y `minNeighbors=5`.
+2. Se descartan rostros menores de 128 × 128 píxeles.
+3. Dentro de cada rostro se recorta la franja vertical entre 20 % y 50 % de su altura y se divide en dos regiones horizontales aproximadas.
+4. Cada región se convierte a escala de grises, se redimensiona a 64 × 64 píxeles, se normaliza dividiendo entre 255 y se entrega al modelo con forma `1 × 64 × 64 × 1`.
+5. `modelo_ojos.keras` produce una clase por región. El código interpreta la clase 0 como ojo cerrado; otra clase cuenta como no cerrado.
 
-## Preparación y entrenamiento
+## Regla de alerta
 
-Registrar el preprocesamiento, la arquitectura del modelo, los parámetros, el entorno y las decisiones de entrenamiento cuando se verifiquen en el código y los registros.
+Si ambos recortes se clasifican como cerrados, comienza un temporizador. Al superar cinco segundos, la interfaz muestra `FATIGA DETECTADA`. Si al menos uno se clasifica como no cerrado, el temporizador se reinicia y el estado vuelve a `Normal`.
 
-## Evaluación
+## Alcance del método
 
-Describir el protocolo de evaluación y las métricas calculadas. Identificar cualquier limitación del conjunto de datos o del procedimiento.
+El procesamiento es una heurística de regiones aproximadas, no un seguimiento anatómico de los ojos. El umbral de cinco segundos está fijado en el código. La verificación funcional de la cámara está documentada en [resultados.md](resultados.md); no equivale a medir la precisión del clasificador.
+
+El repositorio contiene el artefacto de inferencia, pero no scripts ni datos de entrenamiento, particiones, etiquetas o métricas. Por ello, este documento se limita al procedimiento observable en el código y no afirma cómo se entrenó el modelo.
