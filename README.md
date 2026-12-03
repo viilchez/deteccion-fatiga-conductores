@@ -21,7 +21,21 @@ Se requiere Python 3.10.12 y una cámara cuyo acceso esté permitido en el naveg
 python -m venv .venv
 ```
 
-Activa el entorno virtual y luego instala las dependencias e inicia Streamlit:
+Activa el entorno virtual según tu sistema:
+
+**Windows PowerShell**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS/Linux**
+
+```bash
+source .venv/bin/activate
+```
+
+Instala las dependencias e inicia Streamlit:
 
 ```bash
 python -m pip install -r requirements.txt
