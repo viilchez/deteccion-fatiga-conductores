@@ -1,47 +1,54 @@
 # Detector de fatiga en conductores
 
-Aplicación académica para detectar señales de fatiga mediante procesamiento de video y redes neuronales. La interfaz está construida con Streamlit y recibe video desde la cámara del navegador mediante `streamlit-webrtc`.
+Prototipo académico que procesa video de una cámara en tiempo real para identificar cierre prolongado de los ojos. Usa Streamlit, OpenCV, TensorFlow y WebRTC.
 
-## Funcionamiento implementado
+**Aplicación publicada:** [Abrir el detector](https://deteccion-fatiga-conductores-wlbexywfc3r9fpugnbbkch.streamlit.app/)
 
-1. La aplicación localiza rostros con el clasificador Haar de OpenCV.
-2. Recorta regiones aproximadas de los ojos y las prepara en escala de grises.
-3. `modelo_ojos.keras` clasifica cada región como abierta o cerrada.
-4. Si ambos ojos se clasifican como cerrados durante al menos cinco segundos, la interfaz muestra una alerta de fatiga.
+## Cómo funciona
 
-`modelo_rostro.keras` se carga al iniciar la aplicación, aunque su predicción está desactivada en el código actual. La detección activa utiliza el modelo de ojos.
+1. El navegador envía video, sin audio, a la aplicación mediante WebRTC.
+2. OpenCV localiza el rostro con un clasificador Haar y recorta regiones aproximadas de los ojos.
+3. `modelo_ojos.keras` clasifica cada ojo como abierto o cerrado.
+4. Si ambos ojos se detectan cerrados por al menos cinco segundos, la imagen muestra una alerta de fatiga.
 
-## Requisitos
+`modelo_rostro.keras` también está incluido y se carga al iniciar, pero su predicción no está activada en la implementación actual.
 
-- Python 3.10.12, indicado en `runtime.txt`.
-- Paquetes de Python de `requirements.txt`.
-- En Linux, paquetes del sistema enumerados en `packages.txt`.
-- Cámara y permiso del navegador para acceder a ella.
+## Ejecutar en local
 
-## Instalación y ejecución
+Se requiere Python 3.10.12 y una cámara cuyo acceso esté permitido en el navegador.
 
 ```bash
 python -m venv .venv
 ```
 
-Activa el entorno virtual y luego instala las dependencias:
+Activa el entorno virtual y luego instala las dependencias e inicia Streamlit:
 
 ```bash
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Abre la dirección local que muestre Streamlit, permite el acceso a la cámara y selecciona **Iniciar detección en tiempo real**.
+Abre la dirección local indicada por Streamlit y selecciona **Iniciar detección en tiempo real**.
 
-## Estructura
+## Despliegue y credenciales TURN
 
-- `app.py`: interfaz Streamlit y procesamiento de video.
-- `modelo_ojos.keras`, `modelo_rostro.keras`: archivos de modelo incluidos en el repositorio.
-- `requirements.txt`: dependencias Python.
-- `packages.txt`, `runtime.txt`: configuración del entorno de despliegue.
-- `.devcontainer/`: configuración de Codespaces/Dev Container.
+La app publicada usa credenciales TURN para conectar la cámara desde redes remotas. En los Secrets de Streamlit Cloud deben configurarse:
+
+```toml
+CLOUDFLARE_TURN_KEY_ID = "..."
+CLOUDFLARE_TURN_KEY_API_TOKEN = "..."
+```
+
+No publiques los valores de estas credenciales ni los agregues al repositorio. Si faltan, la aplicación intenta conectarse solo con STUN y algunas redes pueden bloquear la cámara.
+
+## Archivos principales
+
+- `app.py`: interfaz y procesamiento del video.
+- `modelo_ojos.keras`, `modelo_rostro.keras`: artefactos de modelos.
+- `requirements.txt`, `packages.txt`, `runtime.txt`: dependencias y entorno de despliegue.
 - `docs/`: documentación, metodología y registro de resultados.
+- `tests/`: espacio reservado para pruebas; aún no hay pruebas automatizadas.
 
-## Estado de la evaluación
+## Alcance y limitaciones
 
-Este repositorio no contiene un conjunto de prueba ni métricas de evaluación reproducibles. La alerta es una señal de apoyo y no sustituye la evaluación del conductor ni debe presentarse como una medición clínica o una validación de seguridad vial.
+Es una demostración académica, no una herramienta clínica ni un sistema validado para decidir si una persona puede conducir. El repositorio todavía no incluye un protocolo reproducible ni métricas de evaluación; consulta [docs/resultados.md](docs/resultados.md) y [docs/metodologia.md](docs/metodologia.md).
