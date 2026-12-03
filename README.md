@@ -8,16 +8,14 @@ Prototipo académico que procesa video de una cámara en tiempo real para identi
 
 1. El navegador envía video, sin audio, a la aplicación mediante WebRTC.
 2. OpenCV localiza el rostro con un clasificador Haar y recorta regiones aproximadas de los ojos.
-3. `modelo_ojos.keras` clasifica cada ojo como abierto o cerrado.
-4. Si ambos ojos se detectan cerrados por al menos cinco segundos, la imagen muestra una alerta de fatiga.
-
-`modelo_rostro.keras` también está incluido y se carga al iniciar, pero su predicción no está activada en la implementación actual.
+3. `modelo_ojos.keras` clasifica cada región como abierta o cerrada.
+4. Si ambos ojos se clasifican como cerrados por al menos cinco segundos, la imagen muestra una alerta de fatiga.
 
 ## Ejecutar en local
 
-Se requiere Python 3.10.12 y una cámara cuyo acceso esté permitido en el navegador.
+Se requiere Python 3.10 y una cámara cuyo acceso esté permitido en el navegador.
 
-```bash
+```
 python -m venv .venv
 ```
 
@@ -55,14 +53,14 @@ CLOUDFLARE_TURN_KEY_API_TOKEN = "..."
 
 No publiques los valores de estas credenciales ni los agregues al repositorio. Si faltan, la aplicación intenta conectarse solo con STUN y algunas redes pueden bloquear la cámara.
 
-## Archivos principales
+## Documentación del proyecto
 
-- `app.py`: interfaz y procesamiento del video.
-- `modelo_ojos.keras`, `modelo_rostro.keras`: artefactos de modelos.
-- `requirements.txt`, `packages.txt`, `runtime.txt`: dependencias y entorno de despliegue.
-- `docs/`: documentación, metodología y registro de resultados.
-- `tests/`: espacio reservado para pruebas; aún no hay pruebas automatizadas.
+- `docs/documentacion.md`: arquitectura, uso y manejo del video.
+- `docs/metodologia.md`: procedimiento de inferencia implementado.
+- `docs/resultados.md`: comprobación funcional de la cámara publicada.
 
 ## Alcance y limitaciones
 
-Es una demostración académica, no una herramienta clínica ni un sistema validado para decidir si una persona puede conducir. El repositorio todavía no incluye un protocolo reproducible ni métricas de evaluación; consulta [docs/resultados.md](docs/resultados.md) y [docs/metodologia.md](docs/metodologia.md).
+La comprobación manual del despliegue confirmó que el video de la cámara llega a la app y que **STOP** detiene la transmisión. Esta prueba verifica la conexión y la visualización, no la precisión del modelo.
+
+El sistema es una demostración académica, no una herramienta clínica ni un sistema validado para decidir si una persona puede conducir. El repositorio no incluye datos etiquetados ni métricas cuantitativas de desempeño.
